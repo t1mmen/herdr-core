@@ -55,7 +55,8 @@ children start agents unless you say so. Codex needs `--no-daemon`.
 For a handoff, start workers with `--outlive-parent` so they survive the old
 lead. The new lead runs `hc adopt <t>...` to become their parent (`--parent <t>`
 names another). Blocked, error or exit news the old lead never saw reaches the
-new one; earlier healthy turns do not. A worker reporting back after a handoff
+new one; earlier healthy turns do not. A terminal being ended can't be adopted:
+adopt before you end its old parent. A worker reporting back after a handoff
 reads its current `.parent` from `hc get "$HC_TERMINAL_ID" --json`.
 
 If a launch says the task was not sent, read the terminal first (a trust

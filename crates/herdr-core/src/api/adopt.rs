@@ -39,6 +39,13 @@ pub(super) async fn terminal_adopt(core: Ctx<'_>, p: AdoptParams) -> Result<Adop
                     address(id)
                 )));
             }
+            if st.killing.contains(&id) {
+                return Err(RpcError::new(
+                    "unavailable",
+                    format!("{} is being ended", address(id)),
+                    format!("see `hc get {}`", address(id)),
+                ));
+            }
             if !ids.contains(&id) {
                 ids.push(id);
             }

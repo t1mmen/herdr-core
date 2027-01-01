@@ -42,3 +42,23 @@ fn a_terminal_that_never_had_a_parent_is_adopted_and_outlives_it() {
     std::thread::sleep(std::time::Duration::from_secs(1));
     assert_eq!(get(&s, &worker)["state"], "live", "it never asked to end with a parent");
 }
+
+#[test]
+fn a_child_already_being_ended_is_not_adopted() {
+    let s = session();
+    let old = run(&s, &[], "sleep 100");
+    let new = run(&s, &[], "sleep 100");
+    let other = run(&s, &[], "sleep 100");
+    // Notes the hangup, then lives on until the final kill.
+    let hup = s.root.join("hup");
+    let stubborn =
+        format!("trap ': >{}' HUP; trap '' TERM; r state=working; while :; do sleep 0.05; done", hup.display());
+    let kid = run(&s, &["--parent", &old], &stubborn);
+    wait_until("ready", || get(&s, &kid)["reported"] == true);
+    s.json(&["kill", &old]);
+    wait_until("ending", || hup.exists());
+    let (_, error) = s.err(&["adopt", &other, &kid, "--parent", &new]);
+    assert_eq!(error["error"]["kind"], "unavailable", "{error}");
+    assert_eq!(get(&s, &other)["parent"], Value::Null, "nothing moved");
+    assert_eq!(get(&s, &kid)["parent"], old.as_str());
+}

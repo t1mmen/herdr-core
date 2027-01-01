@@ -3193,7 +3193,7 @@
       }
     },
     {
-      "description": "Move local terminals under a new live parent (default: the caller), even if their old parent finished. Refuses a cycle or an unknown terminal without moving any. Each keeps its lifetime and notify choices. Blocked, error or exit news the old parent never saw goes to the new one; earlier healthy turns do not.",
+      "description": "Move local terminals under a new live parent (default: the caller), even if their old parent finished. Refuses a cycle, an unknown terminal or one being ended without moving any. Each keeps its lifetime and notify choices. Blocked, error or exit news the old parent never saw goes to the new one; earlier healthy turns do not.",
       "errors": [
         {
           "code": -32602,
