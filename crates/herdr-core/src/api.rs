@@ -129,7 +129,7 @@ methods! { Ctx<'_>;
         "One terminal's facts, live or finished.",
         errors ["not_found", "machine_unknown", "denied"];
     "terminal.adopt" => terminal_adopt, AdoptParams => AdoptResult,
-        "Move local terminals under a new live parent (default: the caller), even if their old parent finished. Refuses a cycle or an unknown terminal without moving any. Each keeps its lifetime and notify choices. Blocked, error or exit news the old parent never saw goes to the new one; earlier healthy turns do not.",
+        "Move local terminals under a new live parent (default: the caller), even if their old parent finished. Refuses a cycle, an unknown terminal or one being ended without moving any. Each keeps its lifetime and notify choices. Blocked, error or exit news the old parent never saw goes to the new one; earlier healthy turns do not.",
         errors ["invalid_params", "needs_target", "not_found", "finished", "machine_unknown", "unavailable"];
     "terminal.kill" => terminal_kill, TerminalParams => Public,
         "End the program: hangup, then terminate, then kill. Returns the observed result.",

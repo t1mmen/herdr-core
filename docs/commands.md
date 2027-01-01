@@ -87,7 +87,7 @@ Arguments:
 
 Options:
       --json        JSON output even in a terminal
-      --parent <T>  New live parent (default: the calling terminal). Refused if it is one of them or under one
+      --parent <T>  New live parent (default: the calling terminal). Refused if it is one of them or under one, or may be through another machine
   -h, --help        Print help
 ```
 

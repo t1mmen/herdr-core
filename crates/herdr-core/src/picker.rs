@@ -41,8 +41,17 @@ enum Row {
 /// under its parent, and a child whose parent isn't shown is a root. With
 /// `fold`, parents not in it fold their children.
 fn layout(items: &[Item], shown: &[usize], fold: Option<&HashSet<usize>>) -> Vec<(Row, String)> {
+    let up = |i: usize| items[i].parent.as_deref().and_then(|p| shown.iter().copied().find(|&s| items[s].value == p));
+    // Parents on other machines can form a cycle: its first item is a root too.
+    let heads_cycle = |i: usize| {
+        let mut seen = HashSet::new();
+        std::iter::successors(up(i), |&a| up(a)).take_while(|&a| seen.insert(a)).any(|a| a == i)
+            && seen.iter().all(|&a| a >= i)
+    };
+    let roots: HashSet<usize> = shown.iter().copied().filter(|&i| up(i).is_none() || heads_cycle(i)).collect();
     let kids = |i: usize| -> Vec<usize> {
-        shown.iter().copied().filter(|&k| items[k].parent.as_deref() == Some(items[i].value.as_str())).collect()
+        let under = |k: &usize| !roots.contains(k) && items[*k].parent.as_deref() == Some(items[i].value.as_str());
+        shown.iter().copied().filter(under).collect()
     };
     fn count(k: usize, kids: &dyn Fn(usize) -> Vec<usize>) -> usize {
         1 + kids(k).into_iter().map(|c| count(c, kids)).sum::<usize>()
@@ -73,8 +82,7 @@ fn layout(items: &[Item], shown: &[usize], fold: Option<&HashSet<usize>>) -> Vec
     }
     let mut out = Vec::new();
     for &i in shown {
-        let root = items[i].parent.as_deref().is_none_or(|p| !shown.iter().any(|&s| items[s].value == p));
-        if root {
+        if roots.contains(&i) {
             walk(i, String::new(), String::new(), &kids, fold, &mut out);
         }
     }
@@ -138,7 +146,10 @@ fn visible(items: &[Item], query: &str) -> Vec<usize> {
         }
         let mut parent = items[i].parent.as_deref();
         while let Some(p) = parent.and_then(|p| items.iter().position(|it| it.value == p)) {
-            keep[p] = true;
+            // A kept one is walked already, or on its own turn; a cycle ends here.
+            if std::mem::replace(&mut keep[p], true) {
+                break;
+            }
             parent = items[p].parent.as_deref();
         }
     }
@@ -399,6 +410,19 @@ mod tests {
             "o t7",
         ];
         assert_eq!(table(&items, usize::MAX), want, "a child of a finished parent is a root");
+    }
+
+    #[test]
+    fn a_parent_cycle_is_listed_once_and_searchable() {
+        let items = [
+            item("t1", "", Some("t2")),
+            item("t2", "", Some("t3")),
+            item("t3", "", Some("t1")),
+            item("t4", "", Some("t2")),
+        ];
+        let want = ["o t1", "o \u{2514}\u{2500} t3", "o    \u{2514}\u{2500} t2", "o       \u{2514}\u{2500} t4"];
+        assert_eq!(table(&items, usize::MAX), want);
+        assert_eq!(visible(&items, "t4"), [0, 1, 2, 3]);
     }
 
     #[test]
