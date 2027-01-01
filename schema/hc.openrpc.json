@@ -3254,11 +3254,11 @@
           }
         },
         {
-          "description": "New live parent (default: the calling terminal). Refused if it is one of them or under one.",
+          "description": "New live parent (default: the calling terminal). Refused if it is one of them or under one, or may be through another machine.",
           "name": "parent",
           "required": false,
           "schema": {
-            "description": "New live parent (default: the calling terminal). Refused if it is one of them or under one.",
+            "description": "New live parent (default: the calling terminal). Refused if it is one of them or under one, or may be through another machine.",
             "type": [
               "string",
               "null"

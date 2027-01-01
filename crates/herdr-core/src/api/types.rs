@@ -394,7 +394,7 @@ pub struct AdoptParams {
     /// Terminals to move (addresses or names), live or finished. Local terminals only.
     #[arg(value_name = "TERMINAL", required = true)]
     pub terminals: Vec<String>,
-    /// New live parent (default: the calling terminal). Refused if it is one of them or under one.
+    /// New live parent (default: the calling terminal). Refused if it is one of them or under one, or may be through another machine.
     #[arg(long, value_name = "T")]
     pub parent: Option<String>,
     /// Who is calling (HC_TERMINAL_ID inside a terminal).
